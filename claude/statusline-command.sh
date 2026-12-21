@@ -105,7 +105,15 @@ seg "$PURPLE" "✱ $model" "${ESC}[1m"
 [ -n "$effort" ] && seg "$PINK" "✦ $effort"
 if [ -n "$used" ]; then
   ctx_text="◔ $(printf '%.0f' "$used")%"
-  [ -n "$tok_used" ] && [ -n "$ctx_size" ] && ctx_text="$ctx_text ($(fmt_tok "$tok_used")/$(fmt_tok "$ctx_size"))"
+  if [ -n "$tok_used" ] && [ -n "$ctx_size" ]; then
+    # used_percentage is measured against the effective (auto-compact) window, which can be
+    # smaller than context_window_size, so derive it: tokens / pct, rounded to 50k, capped at the max
+    ctx_eff=$(awk -v t="$tok_used" -v p="$used" -v m="$ctx_size" 'BEGIN {
+      e = (p >= 5 && t > 0) ? int(t * 100 / p / 50000 + 0.5) * 50000 : m
+      if (e < 50000 || e > m) e = m
+      printf "%d", e }')
+    ctx_text="$ctx_text ($(fmt_tok "$tok_used")/$(fmt_tok "$ctx_eff"))"
+  fi
   seg "$GREEN" "$ctx_text"
 fi
 if [ "$cache_present" = 1 ]; then
