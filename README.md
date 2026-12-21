@@ -24,7 +24,7 @@ The following files are typically managed and linked by this repository (via [Do
 - `~/.alias_local`: Custom shell aliases specific to the machine or environment.
 - `~/.env_local`: Local environment variables (e.g., API keys, local paths, PATH exports).
 - `~/.gitconfig_local`: Local Git user details (name, email) and machine-specific git settings.
-- `~/.claude/settings.json`, `~/.claude/statusline-command.sh`: Claude Code settings and status line.
+- `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/.claude/statusline-command.sh`: Claude Code global instructions, settings and status line.
 - `~/.gemini/settings.json`: Gemini CLI settings.
 - `~/.npmrc`: Node.js registry settings and local npm configuration (machine branches).
 

@@ -10,6 +10,7 @@
     ~/.env_local:
     ~/.gitconfig_local:
     ~/.npmrc:
+    ~/.claude/CLAUDE.md: claude/CLAUDE.md
     ~/.claude/settings.json: claude/settings.json
     ~/.claude/statusline-command.sh: claude/statusline-command.sh
     ~/.gemini/settings.json: gemini/settings.json

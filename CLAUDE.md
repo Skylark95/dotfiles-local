@@ -43,6 +43,7 @@ Before pushing a machine branch, `git fetch` first. `fedora` has diverged from `
 | `alias_local` | `~/.alias_local` |
 | `env_local` | `~/.env_local` |
 | `gitconfig_local` | `~/.gitconfig_local` |
+| `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` |
 | `claude/settings.json` | `~/.claude/settings.json` |
 | `claude/statusline-command.sh` | `~/.claude/statusline-command.sh` |
 | `gemini/settings.json` | `~/.gemini/settings.json` |
