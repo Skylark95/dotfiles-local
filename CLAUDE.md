@@ -21,7 +21,7 @@ Machine-specific dotfiles companion to the main [dotfiles](https://github.com/Sk
 `claude/statusline-command.sh` is pure `sh` + `jq` + `git`, run as `sh ~/.claude/statusline-command.sh`. Keep it executable.
 
 - Colors are terminal palette indices (e.g. `44`, `48;5;169`), not truecolor. Claude Code downsamples RGB to the 256-color cube, so the Ghostty Dracula theme supplies the exact colors.
-- Width comes from `$COLUMNS` (set by Claude Code) minus 4 for its built-in margin. The right group wraps to a second line if there is no room.
+- Width comes from `$COLUMNS` (set by Claude Code) minus 18: 4 for its built-in margin and 14 for the `/buddy` pet, which otherwise truncates the right group with `…`. The right group wraps to a second line if there is no room.
 - The line renders above Claude's built-in footer. It cannot be reordered and the footer's mode badge cannot be hidden.
 
 ## Branching Strategy

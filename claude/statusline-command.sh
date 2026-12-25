@@ -189,7 +189,8 @@ finish_right
 right="$line"; rightw=$(width)
 
 # ---- output ----
-total=$(( ${COLUMNS:-100} - 4 ))
+# 4 for Claude Code's margin, 14 for the /buddy pet drawn beside the prompt
+total=$(( ${COLUMNS:-100} - 18 ))
 gap=$(( total - leftw - rightw ))
 if [ -z "$prev" ]; then
   printf '%s' "$left"
