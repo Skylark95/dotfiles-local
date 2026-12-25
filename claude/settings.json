@@ -2,7 +2,7 @@
   "permissions": {
     "defaultMode": "auto"
   },
-  "model": "sonnet",
+  "model": "opus",
   "statusLine": {
     "type": "command",
     "command": "sh ~/.claude/statusline-command.sh",
@@ -14,6 +14,7 @@
     "superpowers@anthropic-plugin-directory": true,
     "claude-md-management@anthropic-plugin-directory": true
   },
+  "extraKnownMarketplaces": {},
   "effortLevel": "medium",
   "modelSettings": {
     "claude-sonnet-5": {
@@ -23,6 +24,7 @@
   "tui": "fullscreen",
   "theme": "dark",
   "editorMode": "vim",
+  "preferredNotifChannel": "ghostty",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true
 }

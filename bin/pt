@@ -3,10 +3,10 @@
 # Moves/renames files between the pipeline folders following the naming convention
 # in CLAUDE.md:  STAGE_ProjectName_Material_Color_v#.ext
 #
-#   pt ready <path...> [-n NewName]   stage sliced files into 02_Print-Ready as READY_
-#   pt done  <match>                  READY_* matching <match> -> 03_Printed as DONE_
-#   pt fail  <match> [note]           READY_* matching <match> -> 03_Printed as FAILED_
-#   pt redo  <match>                  DONE_/FAILED_ in 03_Printed -> back to 02_Print-Ready as READY_
+#   pt mod   <path...> [-n NewName]   stage edited/sliced files into 01_Models/Modified as MOD_
+#   pt done  <match>                  MOD_* matching <match> -> 02_Printed as DONE_
+#   pt fail  <match> [note]           MOD_* matching <match> -> 02_Printed as FAILED_
+#   pt redo  <match>                  DONE_/FAILED_ in 02_Printed -> back to 01_Models/Modified as MOD_
 #   pt src   <path...> -s SITE [-n Name]   stash a download in 01_Models/Sources/<SITE> as SRC_
 #   pt ls                             show every pipeline folder's contents
 #   pt sync                           run: rclone bisync gdrive-3dprint: <root>
@@ -19,8 +19,8 @@
 set -euo pipefail
 
 ROOT="${PT_ROOT:-$HOME/GoogleDrive/3D-Printing}"
-READY_DIR="$ROOT/02_Print-Ready"
-PRINTED_DIR="$ROOT/03_Printed"
+MOD_DIR="$ROOT/01_Models/Modified"
+PRINTED_DIR="$ROOT/02_Printed"
 SRC_DIR="$ROOT/01_Models/Sources"
 
 # Pull -y/--yes out of the args wherever it appears, leaving the rest untouched
@@ -49,7 +49,7 @@ confirm() {
   [[ $ans == [yY] || $ans == [yY][eE][sS] ]]
 }
 
-# rename prefix of a basename:  READY_Foo_x.gcode  DONE  ->  DONE_Foo_x.gcode
+# rename prefix of a basename:  MOD_Foo_x.gcode  DONE  ->  DONE_Foo_x.gcode
 reprefix() {
   local base=$1 newpfx=$2
   printf '%s_%s' "$newpfx" "${base#*_}"
@@ -80,7 +80,7 @@ move_group() {  # <newprefix> <destdir> <file>...
   info "Done. Run 'pt sync' to push to Drive."
 }
 
-cmd_ready() {
+cmd_mod() {
   local name="" files=()
   while (($#)); do
     case $1 in
@@ -88,20 +88,20 @@ cmd_ready() {
       *)  files+=("$1"); shift ;;
     esac
   done
-  ((${#files[@]})) || die "usage: pt ready <path...> [-n NewName]"
+  ((${#files[@]})) || die "usage: pt mod <path...> [-n NewName]"
   info "Planned:"
   local f base target targets=()
   for f in "${files[@]}"; do
     [[ -f $f ]] || die "not a file: $f"
     base=$(basename "$f")
     if [[ -n $name ]]; then
-      target="$READY_DIR/READY_${name}.${base##*.}"
-    elif [[ $base == READY_* ]]; then
-      target="$READY_DIR/$base"
-    elif [[ $base =~ ^(SRC|MOD|DONE|FAILED)_ ]]; then
-      target="$READY_DIR/$(reprefix "$base" READY)"
+      target="$MOD_DIR/MOD_${name}.${base##*.}"
+    elif [[ $base == MOD_* ]]; then
+      target="$MOD_DIR/$base"
+    elif [[ $base =~ ^(SRC|DONE|FAILED)_ ]]; then
+      target="$MOD_DIR/$(reprefix "$base" MOD)"
     else
-      target="$READY_DIR/READY_${base}"
+      target="$MOD_DIR/MOD_${base}"
     fi
     targets+=("$target")
     printf '  %s\n    -> %s\n' "$f" "$target"
@@ -118,8 +118,8 @@ cmd_ready() {
 cmd_done_fail() {
   local newpfx=$1 needle=${2:-}
   [[ -n $needle ]] || die "usage: pt ${newpfx,,} <match>"
-  mapfile -t hits < <(find_matches "$READY_DIR" "READY" "$needle")
-  ((${#hits[@]})) || die "No READY_* files in 02_Print-Ready matching '$needle'"
+  mapfile -t hits < <(find_matches "$MOD_DIR" "MOD" "$needle")
+  ((${#hits[@]})) || die "No MOD_* files in 01_Models/Modified matching '$needle'"
   move_group "$newpfx" "$PRINTED_DIR" "${hits[@]}"
 }
 
@@ -127,8 +127,8 @@ cmd_redo() {
   local needle=${1:-}
   [[ -n $needle ]] || die "usage: pt redo <match>"
   mapfile -t hits < <(find_matches "$PRINTED_DIR" "DONE|FAILED" "$needle")
-  ((${#hits[@]})) || die "No DONE_/FAILED_ files in 03_Printed matching '$needle'"
-  move_group "READY" "$READY_DIR" "${hits[@]}"
+  ((${#hits[@]})) || die "No DONE_/FAILED_ files in 02_Printed matching '$needle'"
+  move_group "MOD" "$MOD_DIR" "${hits[@]}"
 }
 
 cmd_src() {
@@ -165,7 +165,7 @@ cmd_src() {
 
 cmd_ls() {
   local d
-  for d in "$SRC_DIR" "$ROOT/01_Models/Modified" "$READY_DIR" "$PRINTED_DIR" "$ROOT/05_Wishlist"; do
+  for d in "$SRC_DIR" "$MOD_DIR" "$PRINTED_DIR" "$ROOT/04_Wishlist"; do
     printf '\033[1m%s\033[0m\n' "${d#$ROOT/}"
     if [[ -d $d ]]; then
       find "$d" -type f ! -name '.*' -printf '  %P\n' | sort || true
@@ -190,7 +190,7 @@ cmd_status() {
 }
 
 case "${1:-}" in
-  ready) shift; cmd_ready "$@" ;;
+  mod)   shift; cmd_mod "$@" ;;
   done)  shift; cmd_done_fail DONE "$@" ;;
   fail)  shift; cmd_done_fail FAILED "$@" ;;
   redo)  shift; cmd_redo "$@" ;;

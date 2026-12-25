@@ -12,6 +12,6 @@
   1. **Next steps**: every outstanding step, including ones proposed in earlier replies, not only new ones. Include it even when nothing waits on me. One line each, in order: who acts, what, and what it's blocked on, if anything.
   2. **Pending**: every open question or approval waiting on me, not only new ones, with reply keywords.
 - Name the actor as Claude, You, or a named person. Never write "me" or "I" for either side.
-- Number both blocks in one sequence (Next steps 1–3, Pending 4–5) so each number points to one item. Add new items below the old ones.
+- Number Next steps (1, 2, 3) and letter Pending (A, B, C) so each label points to one item. Add new items below the old ones.
 - If I move on without answering, do my new request and keep listing every open item until I answer or drop it.
-- I can answer several at once ("4 yes, 5 keep"). "done 2" marks a step done; "done all" clears my steps; "drop 3" removes any item; "drop all" clears both blocks. Remove a step once it's done or cancelled.
+- I can answer several at once ("A yes, B keep"). "done 2" marks a step done; "done all" clears my steps; "drop 3" or "drop B" removes any item; "drop all" clears both blocks. Remove a step once it's done or cancelled.
